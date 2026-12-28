@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+{% set signup=request.endpoint=='register' %}
+{% set form=form or {} %}
+<form class="auth panel" method="post">
+  <h2>{{ 'Create an account' if signup else 'Welcome back' }}</h2>
+  {% if error %}<p role="alert" class="notice error">{{error}}</p>{% endif %}
+  {% if request.args.next %}<p>{{ 'Sign up' if signup else 'Log in' }} to continue your booking.</p>{% endif %}
+  {% if signup %}
+  <label>Full name<input required autocomplete="name" name="full_name" value="{{ form.full_name }}"></label>
+  <label>Email (optional)<input type="email" autocomplete="email" name="email" value="{{form.email}}"></label>
+  {% endif %}
+  <label>Username<input required autocomplete="username" name="username" value="{{form.username if signup else username}}"></label>
+  <label>Password<input required type="password" name="password" autocomplete="{{ 'new' if signup else 'current' }}-password" {% if signup %}minlength="6" placeholder="At least 6 characters"{% endif %}></label>
+  {% if signup %}
+  <label>Confirm password<input type="password" autocomplete="new-password" required name="confirm_password"></label>
+  {% endif %}
+  <button class="btn">{{ 'Create account' if signup else 'Log in' }} {{ icon('arrow') }}</button>
+  <p>{{ 'Already registered?' if signup else 'New to Ozzy Party Nest?' }}
+    <a class="link" href="{{url_for('login' if signup else 'register', next=request.args.get('next'))}}">{{'Log in' if signup else 'Sign up'}}</a>
+  </p>
+</form>
+{% endblock %}

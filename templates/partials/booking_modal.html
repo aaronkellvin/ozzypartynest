@@ -1,0 +1,100 @@
+<!-- Booking detail modal (shared by user + admin dashboards) -->
+<script
+  type="application/json"
+  id="bookings-data"
+  data-is-admin="{{ 'true' if is_admin|default(false) else 'false' }}"
+>{{ bookings | tojson }}</script>
+
+<div id="booking-modal" class="hidden" aria-hidden="true">
+  <div
+    class="booking-modal__backdrop bg-ozzy-ink/40 backdrop-blur-[2px]"
+    data-modal-close
+  ></div>
+  <div class="booking-modal__center">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="booking-modal-title"
+      class="booking-modal__dialog panel w-full max-w-lg shadow-2xl"
+    >
+      <div class="sticky top-0 px-5 py-4 border-b border-pink-100 bg-white flex items-start justify-between gap-3">
+        <div>
+          <p class="text-ozzy-pink text-xs font-semibold tracking-[0.15em] uppercase">Booking details</p>
+          <h2 id="booking-modal-title" class="text-xl font-bold text-ozzy-ink mt-1">Request</h2>
+        </div>
+        <button type="button" class="text-gray-400 hover:text-ozzy-ink text-2xl leading-none px-1" data-modal-close aria-label="Close">×</button>
+      </div>
+
+      <div class="p-5 space-y-5 bg-white">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <span id="modal-status" class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold"></span>
+          <p id="modal-amount" class="text-2xl font-bold text-ozzy-ink"></p>
+        </div>
+
+        <div>
+          <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase mb-2">Services</p>
+          <div id="modal-services" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase mb-1">Event date</p>
+            <p id="modal-date" class="font-semibold text-ozzy-ink"></p>
+          </div>
+          <div>
+            <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase mb-1">From – Until</p>
+            <p id="modal-time" class="font-semibold text-ozzy-ink"></p>
+          </div>
+          <div class="sm:col-span-2">
+            <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase mb-1">Location</p>
+            <p id="modal-location" class="font-semibold text-ozzy-ink"></p>
+          </div>
+        </div>
+
+        <div class="border-t border-pink-50 pt-4">
+          <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase mb-3">Customer</p>
+          <div class="grid sm:grid-cols-2 gap-3 text-sm">
+            <div>
+              <p class="text-gray-400">Full name</p>
+              <p id="modal-name" class="font-medium text-ozzy-ink mt-0.5"></p>
+            </div>
+            <div>
+              <p class="text-gray-400">Contact number</p>
+              <p id="modal-phone" class="font-medium text-ozzy-ink mt-0.5"></p>
+            </div>
+            <div>
+              <p class="text-gray-400">Email</p>
+              <p id="modal-email" class="font-medium text-ozzy-ink mt-0.5"></p>
+            </div>
+            <div>
+              <p class="text-gray-400">Referral source</p>
+              <p id="modal-referral" class="font-medium text-ozzy-ink mt-0.5"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="border-t border-pink-50 pt-4 grid sm:grid-cols-2 gap-3 text-sm">
+          <div>
+            <p class="text-gray-400">Submitted</p>
+            <p id="modal-created" class="font-medium text-ozzy-ink mt-0.5"></p>
+          </div>
+          <div>
+            <p class="text-gray-400">Reviewed</p>
+            <p id="modal-reviewed" class="font-medium text-ozzy-ink mt-0.5"></p>
+          </div>
+        </div>
+
+        <div id="modal-admin-actions" class="border-t border-pink-50 pt-4 flex flex-wrap gap-3 hidden">
+          <form id="modal-approve-form" method="post">
+            <button type="submit" class="btn-neon px-5 py-2.5 text-sm">Approve</button>
+          </form>
+          <form id="modal-reject-form" method="post">
+            <button type="submit" class="px-5 py-2.5 rounded-xl font-semibold text-sm bg-red-100 text-red-600 hover:bg-red-200">Reject</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/booking-modal.js') }}"></script>

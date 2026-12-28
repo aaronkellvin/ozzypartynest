@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block content %}
+<section>
+  <div class="between">
+    <h2>Calendar</h2>
+    <a href="/dashboard" class="link">View bookings {{icon('up')}}</a>
+  </div>
+  <p>Confirmed bookings with verified payments · Philippine time</p>
+  <div class="filters">
+    <a class="btn {{'outline' if item}}" href="?month={{first.month}}&year={{first.year}}">All</a>
+    {% for c in categories.values() %}
+    <a class="btn {{'outline' if item!=c.slug}}" href="?month={{first.month}}&year={{first.year}}&item={{c.slug}}">{{c.label}}</a>
+    {% endfor %}
+  </div>
+  <div class="between">
+    <a class="back circle" aria-label="Previous month" href="?month={{prev.month}}&year={{prev.year}}&item={{item or 'all'}}">{{icon('arrow')}}</a>
+    <h3>{{month_label}}</h3>
+    <a class="circle" aria-label="Next month" href="?month={{following.month}}&year={{following.year}}&item={{item or 'all'}}">{{icon('arrow')}}</a>
+  </div>
+  <div class="calendar">
+    {% for name in ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] %}<b>{{name}}</b>{% endfor %}
+    {% for week in weeks %}{% for d in week %}
+    <div class="cell {{'today' if today.replace(day=1)==first and today.day==d}}">{% if d %}{{d}}
+      {% for b in by_date.get(d,[]) %}
+      <a class="event" href="/bookings/{{b.id}}">{{categories[b.category].label}}<br>{{b.time_label}}{% if current_user.is_admin %}<br>{{b.full_name}}{% endif %}</a>
+      {% endfor %}
+    {% endif %}</div>
+    {% endfor %}{% endfor %}
+  </div>
+  {% if not by_date %}<p class="notice">No confirmed bookings this month.</p>{% endif %}
+</section>
+{% endblock %}

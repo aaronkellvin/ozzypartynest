@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard — Ozzy Party Nest{% endblock %}
+
+{% block content %}
+<section class="min-h-screen pt-28 pb-16 bg-ozzy-soft">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="mb-10">
+      <p class="text-ozzy-pink text-xs font-semibold tracking-[0.2em] uppercase mb-3">Admin</p>
+      <h1 class="text-4xl font-bold text-ozzy-ink">Dashboard</h1>
+      <p class="text-gray-500 mt-2">Review booking requests, check availability, and update calendars.</p>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div class="panel p-5">
+        <p class="text-gray-500 text-sm">Total bookings</p>
+        <p class="text-4xl font-bold mt-2 text-ozzy-ink">{{ stats.total }}</p>
+      </div>
+      <div class="panel p-5 border-pink-300">
+        <p class="text-gray-500 text-sm">Pending review</p>
+        <p class="text-4xl font-bold mt-2 text-ozzy-pink">{{ stats.pending }}</p>
+      </div>
+        <div class="panel p-5 border-lime-300">
+        <p class="text-gray-500 text-sm">Approved this week</p>
+        <p class="text-4xl font-bold mt-2 text-lime-400">{{ stats.approved_week }}</p>
+      </div>
+      <div class="panel p-5">
+        <p class="text-gray-500 text-sm">Revenue this month</p>
+        <p class="text-4xl font-bold mt-2 text-ozzy-ink">{{ "{:,}".format(stats.revenue) }}</p>
+      </div>
+    </div>
+
+    <form method="get" class="flex flex-col lg:flex-row gap-3 mb-6">
+      <input
+        type="search"
+        name="q"
+        value="{{ search }}"
+        placeholder="Search by customer or item"
+        class="flex-1 input-light"
+      >
+      <select name="item" class="input-light lg:w-52">
+        {% for value, label in category_filters %}
+        <option value="{{ value }}"{% if item_filter == value %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <select name="status" class="input-light lg:w-48">
+        <option value="all"{% if status == 'all' %} selected{% endif %}>All statuses</option>
+        <option value="pending"{% if status == 'pending' %} selected{% endif %}>Pending</option>
+        <option value="approved"{% if status == 'approved' %} selected{% endif %}>Approved</option>
+        <option value="rejected"{% if status == 'rejected' %} selected{% endif %}>Rejected</option>
+      </select>
+      <button type="submit" class="btn-pink px-6 py-3">Filter</button>
+    </form>
+
+    <div class="grid lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 panel overflow-hidden">
+        <div class="px-5 py-4 border-b border-pink-100 bg-white">
+          <h2 class="font-semibold">Recent bookings</h2>
+        </div>
+        <div class="overflow-x-auto bg-white">
+          <table class="w-full text-left text-sm">
+            <thead class="text-gray-500 border-b border-pink-50">
+              <tr>
+                <th class="px-5 py-3 font-medium">Customer</th>
+                <th class="px-5 py-3 font-medium">Item(s)</th>
+                <th class="px-5 py-3 font-medium">Dates</th>
+                <th class="px-5 py-3 font-medium">Status</th>
+                <th class="px-5 py-3 font-medium text-right">Amount</th>
+                <th class="px-5 py-3 font-medium text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for b in bookings %}
+              <tr class="border-b border-pink-50 align-top">
+                <td class="px-5 py-4 font-semibold whitespace-nowrap">{{ b.full_name }}</td>
+                <td class="px-5 py-4 text-gray-600">{{ b.services }}</td>
+                <td class="px-5 py-4 text-gray-600 whitespace-nowrap">{{ b.event_date }}</td>
+                <td class="px-5 py-4">
+                  {% if b.status == 'pending' %}
+                  <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold bg-pink-100 text-ozzy-pink">Pending</span>
+                  {% elif b.status == 'approved' %}
+                  <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold bg-lime-100 text-lime-700">Approved</span>
+                  {% else %}
+                  <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-600">Rejected</span>
+                  {% endif %}
+                </td>
+                <td class="px-5 py-4 text-right font-semibold">{{ "{:,}".format(b.amount) }}</td>
+                <td class="px-5 py-4 text-right">
+                  <div class="inline-flex flex-wrap justify-end gap-2">
+                    <button
+                      type="button"
+                      class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-pink-200 text-ozzy-pink hover:bg-pink-50"
+                      data-booking-view
+                      data-booking-id="{{ b.id }}"
+                    >View</button>
+                    {% if b.status == 'pending' %}
+                    <form method="post" action="{{ url_for('admin_review', booking_id=b.id, action='approve') }}">
+                      <button type="submit" class="text-xs font-semibold px-3 py-1.5 rounded-lg btn-neon">Approve</button>
+                    </form>
+                    <form method="post" action="{{ url_for('admin_review', booking_id=b.id, action='reject') }}">
+                      <button type="submit" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-red-100 text-red-600 hover:bg-red-200">Reject</button>
+                    </form>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="6" class="px-5 py-10 text-center text-gray-400">No bookings match your filters.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel p-5">
+        <div class="flex items-center justify-between mb-1">
+          <h2 class="font-semibold">Admin calendar</h2>
+          <a href="{{ url_for('calendar_view', item=item_filter) }}" class="text-sm text-ozzy-pink font-semibold hover:underline">Open →</a>
+        </div>
+        <p class="text-gray-400 text-sm mb-4">Approved bookings for this item filter.</p>
+        {% if calendar_events %}
+        <ul class="space-y-2 max-h-[28rem] overflow-y-auto pr-1">
+          {% for e in calendar_events %}
+          <li class="rounded-xl bg-ozzy-soft border border-pink-100 px-4 py-3">
+            <p class="text-lime-500 text-sm font-semibold">{{ e.event_date }}{% if e.time_label %} · {{ e.time_label }}{% endif %}</p>
+            <p class="font-medium mt-1 text-ozzy-ink">{{ e.full_name }}</p>
+            <p class="text-gray-500 text-sm">{{ e.services }}</p>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="rounded-xl border border-dashed border-pink-200 px-4 py-8 text-center text-gray-400 text-sm">
+          No approved bookings yet.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block modals %}
+{% include "partials/booking_modal.html" %}
+{% endblock %}

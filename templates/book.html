@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page">
+  <a href="/book" class="link">← All rentals</a>
+  <h2>Book {{category.label}}</h2>
+  <form method="post" class="split" id="request">
+    <div class="panel">
+      <h3>Event details</h3>
+      {% if category.slug=='tables-chairs' %}
+      <div class="fields">
+        {% for name,limit in [('Tables',500),('Chairs',2000)] %}
+        {% set key=name|lower+'_qty' %}
+        <label>{{name}} · {{prices[name]|money}} each<input id="{{key}}" data-price="{{prices[name]}}" type="number" name="{{key}}" value="{{form[key] or 0}}" min="0" max="{{limit}}"></label>
+        {% endfor %}
+      </div>
+      <small>Choose tables, chairs or both. They share one booking slot.</small>
+      {% endif %}
+      <label>Event date<input type="date" name="event_date" value="{{form.event_date}}" min="{{today}}" required></label>
+      <p id="availability" aria-live="polite"></p>
+      <div class="fields">
+        {% for key, title, options in [('event_time','Start time',time_options[:-1]),('event_time_end','End time',time_options[1:])] %}
+        <label>{{title}}<select name="{{key}}" required>
+          <option value="">Select time</option>
+          {% for t in options %}<option value="{{t}}" {{'selected' if form[key]==t}}>{{t|clock}}</option>{% endfor %}
+        </select></label>
+        {% endfor %}
+      </div>
+      <small>All times are Philippine time.</small>
+      <label>{{'Pickup and destination' if category.slug=='van' else 'Event location'}}<input required name="event_location" value="{{form.event_location}}" placeholder="Enter the full address"></label>
+      <hr>
+      <h3>Contact details</h3>
+      <label>Full name<input name="full_name" value="{{form.full_name}}" autocomplete="name" required></label>
+      <div class="fields">
+        <label>Contact number<input type="tel" name="contact_number" value="{{form.contact_number}}" autocomplete="tel" required></label>
+        <label>Email (optional)<input type="email" name="email" value="{{form.email}}" autocomplete="email"></label>
+      </div>
+      <label>How did you hear about us? (optional)
+        <select name="referral_source"><option value="">Select source</option>
+        {% for opt in referrals %}<option {{'selected' if opt==form.referral_source}}>{{opt}}</option>{% endfor %}
+        </select>
+      </label>
+      <input name="referral_other_text" aria-label="Other referral source" value="{{form.referral_other_text}}" placeholder="Other source" hidden>
+    </div>
+    <aside class="panel">
+      <img src="/static/images/{{category.image}}" alt="">
+      <h3>{{category.label}}</h3>
+      <p id="slot">Choose a date and time</p>
+      <hr>
+      <div class="between"><b>Total</b><h3 id="total" data-base="{{0 if category.slug=='tables-chairs' else prices[category.services[0]]}}"></h3></div>
+      <p>After approval, you’ll have 24 hours to pay the {{percent}}% reservation fee or the full amount.</p>
+      <button class="btn">Request booking {{icon('arrow')}}</button>
+    </aside>
+  </form>
+</div>
+<script type="application/json" id="slots">{{booked_slots|tojson}}</script>
+{% endblock %}

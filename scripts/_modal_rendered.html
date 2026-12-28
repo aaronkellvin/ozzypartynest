@@ -1,0 +1,204 @@
+<!-- Booking detail modal (shared by user + admin dashboards) -->
+<script type="application/json" id="bookings-data">[{"amount": 6600, "contact_number": "+639496279623", "created_at": "2026-08-05T07:15:56", "email": "user@ozzypartynest.com", "event_date": "2026-08-12", "event_location": "Sydney", "event_time": "09:00", "full_name": "Test User", "id": 2, "referral_other_text": "", "referral_source": "Instagram", "reviewed_at": "2026-08-05T07:16:21", "services": "Sound System, Tables, Chairs, Van Tour", "status": "approved", "user_id": 3}]</script>
+
+<div id="booking-modal" class="fixed inset-0 z-[70] hidden" aria-hidden="true">
+  <div class="absolute inset-0 bg-ozzy-ink/40 backdrop-blur-[2px]" data-modal-close></div>
+  <div class="relative z-10 min-h-full flex items-center justify-center p-4 pointer-events-none">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="booking-modal-title"
+      class="panel w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl pointer-events-auto"
+    >
+      <div class="sticky top-0 px-5 py-4 border-b border-pink-100 bg-white flex items-start justify-between gap-3">
+        <div>
+          <p class="text-ozzy-pink text-xs font-semibold tracking-[0.15em] uppercase">Booking details</p>
+          <h2 id="booking-modal-title" class="text-xl font-bold text-ozzy-ink mt-1">Request</h2>
+        </div>
+        <button type="button" class="text-gray-400 hover:text-ozzy-ink text-2xl leading-none px-1" data-modal-close aria-label="Close">×</button>
+      </div>
+
+      <div class="p-5 space-y-5 bg-white">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <span id="modal-status" class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold"></span>
+          <p id="modal-amount" class="text-2xl font-bold text-ozzy-ink"></p>
+        </div>
+
+        <div>
+          <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase mb-2">Services</p>
+          <div id="modal-services" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase mb-1">Event date</p>
+            <p id="modal-date" class="font-semibold text-ozzy-ink"></p>
+          </div>
+          <div>
+            <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase mb-1">Event time</p>
+            <p id="modal-time" class="font-semibold text-ozzy-ink"></p>
+          </div>
+          <div class="sm:col-span-2">
+            <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase mb-1">Location</p>
+            <p id="modal-location" class="font-semibold text-ozzy-ink"></p>
+          </div>
+        </div>
+
+        <div class="border-t border-pink-50 pt-4">
+          <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase mb-3">Customer</p>
+          <div class="grid sm:grid-cols-2 gap-3 text-sm">
+            <div>
+              <p class="text-gray-400">Full name</p>
+              <p id="modal-name" class="font-medium text-ozzy-ink mt-0.5"></p>
+            </div>
+            <div>
+              <p class="text-gray-400">Contact number</p>
+              <p id="modal-phone" class="font-medium text-ozzy-ink mt-0.5"></p>
+            </div>
+            <div>
+              <p class="text-gray-400">Email</p>
+              <p id="modal-email" class="font-medium text-ozzy-ink mt-0.5"></p>
+            </div>
+            <div>
+              <p class="text-gray-400">Referral source</p>
+              <p id="modal-referral" class="font-medium text-ozzy-ink mt-0.5"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="border-t border-pink-50 pt-4 grid sm:grid-cols-2 gap-3 text-sm">
+          <div>
+            <p class="text-gray-400">Submitted</p>
+            <p id="modal-created" class="font-medium text-ozzy-ink mt-0.5"></p>
+          </div>
+          <div>
+            <p class="text-gray-400">Reviewed</p>
+            <p id="modal-reviewed" class="font-medium text-ozzy-ink mt-0.5"></p>
+          </div>
+        </div>
+
+        <div id="modal-admin-actions" class="border-t border-pink-50 pt-4 flex flex-wrap gap-3 hidden">
+          <form id="modal-approve-form" method="post">
+            <button type="submit" class="btn-neon px-5 py-2.5 text-sm">Approve</button>
+          </form>
+          <form id="modal-reject-form" method="post">
+            <button type="submit" class="px-5 py-2.5 rounded-xl font-semibold text-sm bg-red-100 text-red-600 hover:bg-red-200">Reject</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var modal = document.getElementById("booking-modal");
+  var dataEl = document.getElementById("bookings-data");
+  if (!modal || !dataEl) return;
+
+  var bookingsById = {};
+  try {
+    var list = JSON.parse(dataEl.textContent || "[]");
+    list.forEach(function (b) {
+      bookingsById[String(b.id)] = b;
+    });
+  } catch (e) {
+    console.error("Could not load bookings data", e);
+    return;
+  }
+
+  var isAdmin = false;
+  var statusEl = document.getElementById("modal-status");
+  var servicesEl = document.getElementById("modal-services");
+  var adminActions = document.getElementById("modal-admin-actions");
+  var approveForm = document.getElementById("modal-approve-form");
+  var rejectForm = document.getElementById("modal-reject-form");
+
+  function statusClass(status) {
+    if (status === "pending") return "bg-pink-100 text-ozzy-pink";
+    if (status === "approved") return "bg-lime-100 text-lime-700";
+    return "bg-red-100 text-red-600";
+  }
+
+  function statusLabel(status) {
+    if (!status) return "—";
+    return status.charAt(0).toUpperCase() + status.slice(1);
+  }
+
+  function openModal(data) {
+    if (!data) return;
+    document.getElementById("booking-modal-title").textContent = "Request #" + data.id;
+    statusEl.className = "inline-flex px-2.5 py-1 rounded-full text-xs font-semibold " + statusClass(data.status);
+    statusEl.textContent = statusLabel(data.status);
+    document.getElementById("modal-amount").textContent = "₱" + Number(data.amount || 0).toLocaleString();
+
+    servicesEl.innerHTML = "";
+    String(data.services || "").split(",").forEach(function (item) {
+      item = item.trim();
+      if (!item) return;
+      var span = document.createElement("span");
+      span.className = "inline-flex px-3 py-1.5 rounded-full text-sm bg-ozzy-soft border border-pink-100 text-ozzy-ink";
+      span.textContent = item;
+      servicesEl.appendChild(span);
+    });
+
+    document.getElementById("modal-date").textContent = data.event_date || "—";
+    document.getElementById("modal-time").textContent = data.event_time || "—";
+    document.getElementById("modal-location").textContent = data.event_location || "—";
+    document.getElementById("modal-name").textContent = data.full_name || "—";
+    document.getElementById("modal-phone").textContent = data.contact_number || "—";
+    document.getElementById("modal-email").textContent = data.email || "—";
+    var referral = data.referral_source || "—";
+    if (data.referral_source === "Other" && data.referral_other_text) {
+      referral += " — " + data.referral_other_text;
+    }
+    document.getElementById("modal-referral").textContent = referral;
+    document.getElementById("modal-created").textContent = data.created_at || "—";
+    document.getElementById("modal-reviewed").textContent = data.reviewed_at || "—";
+
+    if (isAdmin && data.status === "pending") {
+      adminActions.classList.remove("hidden");
+      approveForm.action = "/admin/bookings/" + data.id + "/approve";
+      rejectForm.action = "/admin/bookings/" + data.id + "/reject";
+    } else {
+      adminActions.classList.add("hidden");
+    }
+
+    modal.classList.remove("hidden");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeModal() {
+    modal.classList.add("hidden");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  }
+
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-booking-view]");
+    if (btn) {
+      e.preventDefault();
+      var id = btn.getAttribute("data-booking-id");
+      openModal(bookingsById[id]);
+      return;
+    }
+    if (e.target.closest("[data-modal-close]")) {
+      closeModal();
+    }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !modal.classList.contains("hidden")) closeModal();
+  });
+})();
+</script>
+
+
+  <footer class="bg-white py-8 text-center text-gray-500 border-t border-pink-100">
+    <p>© 2026 Ozzy Party Nest. All Rights Reserved.</p>
+    <p class="mt-2 text-sm">Create Moments, We&rsquo;ll Handle the Setup</p>
+  </footer>
+
+  <script src="/static/js/main.js"></script>
+  

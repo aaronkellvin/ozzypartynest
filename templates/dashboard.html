@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+{% set admin=current_user.is_admin %}
+<section class="page">
+  <div class="between"><h2>{{ 'All bookings' if admin else 'My bookings' }}</h2><a href="/calendar" class="btn outline">{{icon('calendar')}} Calendar</a></div>
+  <form class="filters">
+    {% if admin %}<input type="search" name="q" placeholder="Name, email or service" value="{{search}}" aria-label="Search bookings">{% endif %}
+    <select name="item" aria-label="Rental"><option value="all">All rentals</option>
+      {% for cat in categories.values() %}<option value="{{cat.slug}}" {{'selected' if cat.slug==item}}>{{cat.label}}</option>{% endfor %}
+    </select>
+    <select name="status" aria-label="Status"><option value="all">All statuses</option>
+      {% for key,label in labels.items() %}<option value="{{key}}" {{ 'selected' if key==status }}>{{label}}</option>{% endfor %}
+    </select>
+    <button class="btn">Filter</button>
+  </form>
+  <div class="list">
+    {% for b in bookings %}
+    <a class="entry" href="/bookings/{{b.id}}">
+      <img src="/static/images/{{categories[b.category].image}}" alt="">
+      <div>
+        <strong>{{b.services}} · #{{b.id}}</strong>
+        <p>{{b.event_date|day}} · {{b.time_label}}</p>
+        {% if admin %}<p>{{b.full_name}}</p>{% endif %}
+        {% if b.deadline %}<small>Pay by {{b.deadline}}</small>{% endif %}
+      </div>
+      <strong>{{b.amount|money}}</strong>
+      <span class="badge {{b.status}}">{{labels[b.status]}}</span>{{icon('up')}}
+    </a>
+    {% else %}
+    <div class="panel"><h3>No bookings here yet</h3><p>{{'Try changing your filters.' if search or item or status!='all' else 'Choose a rental to request your first booking.'}}</p>
+      <a class="btn" href="{{ '/dashboard' if search or item or status!='all' else '/book' }}">{{'Reset filters' if search or item or status!='all' else 'Browse rentals'}}</a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

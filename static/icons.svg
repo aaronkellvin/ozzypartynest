@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<g id="arrow"><path d="M3 12h18m-7-7 7 7-7 7"/></g>
+<g id="up"><path d="M5 19 19 5M6 5h13v13"/></g>
+<g id="plus"><path d="M4 12h16M12 4v16"/></g>
+<g id="down"><path d="M12 3v18m-7-7 7 7 7-7"/></g>
+<g id="menu"><path d="M3 6h18M3 12h18M3 18h18"/></g>
+<g id="calendar"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2"/></g>
+<g id="tables-chairs"><path d="M3 11h18v3H3zM5 14v6m14-6v6M8 11V6q0-2 2-2h4q2 0 2 2v5"/></g>
+<g id="sound"><rect x="5" y="2" width="14" height="20" rx="3"/><circle cx="12" cy="14" r="4"/><circle cx="12" cy="6" r=".7"/></g>
+<g id="van"><path d="M4 17H2V7q0-2 2-2h12q2 0 3 2l3 6v4h-2M8 17h8M2 12h19M14 5v7M8 5v7"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/></g>
+</svg>

@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block content %}
+{% set owner = b.user_id==current_user.id %}
+<section class="page">
+  <a href="/dashboard" class="link">← Bookings</a>
+  <div class="between"><h2>Booking #{{b.id}}</h2><span class="badge {{b.status}}">{{labels[b.status]}}</span></div>
+  <div class="split">
+    <div class="panel">
+      {% if b.status=='pending' %}
+      <h3>Waiting for admin confirmation</h3>
+      <p>This time is on hold. Check back here for approval and payment details.</p>
+      {% elif b.status=='approved' %}
+      <h3>{{ 'Choose your payment' if owner else 'Waiting for payment' }}</h3>
+      <p class="notice">Payment deadline · {{b.deadline}}</p>
+      {% if owner %}
+      <form method="post" action="/bookings/{{b.id}}/pay">
+        <div class="plans">
+          <label><input required type="radio" name="plan" value="fee" checked> {{percent}}% reservation fee<strong>{{b.fee|money}}</strong>Balance {{(b.amount-b.fee)|money}}</label>
+          <label><input required type="radio" name="plan" value="full"> Full payment<strong>{{b.amount|money}}</strong>Balance {{0|money}}</label>
+        </div>
+        <hr>
+        <strong>Manual payment</strong>
+        <p>{{config.PAYMENT_INSTRUCTIONS}}</p>
+        {% if admin and admin.email %}<a class="link" href="mailto:{{admin.email}}?subject=Booking%20{{b.id}}">{{admin.email}}</a>{% endif %}
+        <label>Transaction reference<input name="reference" minlength="4" maxlength="100" required placeholder="Enter the reference from your receipt"></label>
+        <p>Submit after payment. The admin will verify your reference before adding the booking to your calendar.</p>
+        <button class="btn">Submit payment reference {{icon('arrow')}}</button>
+      </form>
+      {% endif %}
+      {% elif b.status in ['paid','verifying','invalid'] %}
+      <h3>{{labels[b.status]}}</h3>
+      <p>{{'Your time is held while the admin checks the reference.' if b.status=='verifying' else 'Your booking is on the calendar.' if b.status=='paid' else 'The admin declined this payment and released the time. Contact the admin if you already paid.'}}</p>
+      <hr>
+      <p>Transaction reference</p><strong>{{b.payment_reference}}</strong>
+      <div class="between"><span>{{'Reservation fee' if b.payment_plan=='fee' else 'Full payment'}} · {{'verified' if b.status=='paid' else 'submitted'}}</span><strong>{{b.paid_amount|money}}</strong></div>
+      {% if b.status=='paid' %}
+        <div class="between"><span>Remaining balance</span><strong>{{(b.amount-b.paid_amount)|money}}</strong></div>
+        <a class="btn" href="/calendar?year={{b.event_date[:4]}}&month={{b.event_date[5:7]}}">{{icon('calendar')}} View calendar</a>
+      {% endif %}
+      {% else %}
+      <h3>{{labels[b.status]}}</h3>
+      <p>{{'The 24-hour payment window has closed.' if b.status=='expired' else 'The admin rejected this request.'}} The slot has been released.</p>
+      <a href="/book/{{b.category}}" class="btn">Book again</a>
+      {% endif %}
+      {% if current_user.is_admin and b.status in ['pending','verifying'] %}
+        <hr>
+        {% if b.status=='verifying' %}<p>Match the reference and amount against your payment records before confirming.</p>{% endif %}
+        <div class="row">
+          {% for action,text in ([('approve','Confirm booking'),('reject','Reject')] if b.status=='pending' else [('verify','Verify payment'),('decline','Decline payment')]) %}
+          <form method="post" action="/admin/bookings/{{b.id}}/{{action}}">
+            <button class="btn {{'danger' if loop.last}}">{{text}}</button>
+          </form>
+          {% endfor %}
+        </div>
+      {% endif %}
+      <hr>
+      <h3>Contact details</h3>
+      <p>{{b.full_name}}<br>{{b.contact_number}}<br>{{b.email}}</p>
+      {% if current_user.is_admin and b.referral_source %}<p>Referred by {{b.referral_source}} {{b.referral_other_text}}</p>{% endif %}
+    </div>
+    <aside class="panel">
+      <img src="/static/images/{{categories[b.category].image}}" alt="">
+      <h3>{{b.services}}</h3>
+      <p>{{b.event_date|day}}<br>{{b.time_label}} PHT</p>
+      <p>{{b.event_location}}</p>
+      <hr>
+      <div class="between"><b>Total</b><h3>{{b.amount|money}}</h3></div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

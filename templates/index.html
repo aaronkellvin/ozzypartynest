@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="slides">
+    <img src="/static/images/hero-bg.jpg" alt="An outdoor celebration under warm string lights">
+    <img hidden src="/static/images/service-tables.jpg" alt="Banquet seating and floral table settings">
+    <img hidden src="/static/images/service-sound.jpg" alt="DJ equipment under purple lights">
+  </div>
+  <div class="copy">
+    <h1>Party rentals,<br><span>made easy.</span></h1>
+    <p>Tables, chairs, sound systems, and vans for your next celebration. All in one place.</p>
+    <div class="row">
+      <a class="btn" href="/book">Book now {{ icon('arrow') }}</a>
+      <a class="btn glass" href="#how">How it works {{ icon('down') }}</a>
+    </div>
+  </div>
+  <div class="slides-nav">
+    <div class="dots"><i class="on"></i><i></i><i></i></div>
+    <button class="circle back" aria-label="Previous photo">{{ icon('arrow') }}</button>
+    <button class="circle forward" aria-label="Next photo">{{ icon('arrow') }}</button>
+  </div>
+</section>
+{% include "rentals.html" %}
+<section id="how">
+  <h2>How it works</h2>
+  <div class="grid">
+    <article><b>01</b><h3>Choose your rental</h3><p>Create an account, pick an item and choose a free time. We’ll hold it while the admin reviews your request.</p></article>
+    <article><b>02</b><h3>Check your bookings</h3><p>Once approved, you have 24 hours to pay the {{percent}}% reservation fee or the full amount and send your payment reference.</p></article>
+    <article><b>03</b><h3>See your event</h3><p>After the admin verifies payment, your booking appears on your calendar. Open the event to check your remaining balance.</p></article>
+  </div>
+</section>
+<section id="faq">
+  <h2>Frequently asked questions</h2>
+  <details><summary>Can I book the same item twice in one day?</summary><p>Yes. You can book any free time between 8 AM and 10 PM. A booking ending at noon leaves the next slot open from noon onward.</p></details>
+  <details><summary>Can I rent several items at the same time?</summary><p>Yes. Submit a separate request for each rental. Tables and chairs share one time slot, and you can choose the quantity of each.</p></details>
+  <details><summary>When is my slot released?</summary><p>If the admin rejects the request or you miss the 24-hour payment deadline, the slot reopens. An on-time payment reference holds the slot during verification.</p></details>
+</section>
+{% endblock %}

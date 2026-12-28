@@ -1,0 +1,23 @@
+<section id="rentals">
+  <div class="between">
+    <h2>{{ 'Choose a rental' if request.endpoint == 'book' else 'Our rentals' }}</h2>
+    <button class="outline btn" id="check">{{icon('calendar')}} Check availability</button>
+  </div>
+  <div class="grid">
+    {% for c in categories.values() %}
+    <a class="rental" href="/book/{{c.slug}}">
+      <div class="photo"><img src="/static/images/{{c.image}}" alt=""><span class="circle">{{icon(c.slug)}}</span></div>
+      <div class="between"><h3>{{ c.label }}</h3><span class="circle">{{icon('up')}}</span></div>
+      <p>{{ c.blurb }}</p>
+      <strong>{{ 'From ' if c.slug=='tables-chairs' }}{{prices[c.services[-1]]|money}}{{ ' per piece' if c.slug=='tables-chairs' else ' per booking' }}</strong>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+<dialog>
+  <div class="between"><h3>Check availability</h3><button class="circle" aria-label="Close" id="close">×</button></div>
+  <label>Rental<select id="rental">{% for c in categories.values() %}<option value="{{c.slug}}">{{c.label}}</option>{% endfor %}</select></label>
+  <label>Event date<input id="check-date" type="date" min="{{ today }}" value="{{today}}"></label>
+  <p id="availability" aria-live="polite"></p>
+  <a class="btn" id="reserve" href="/book">Continue to booking {{icon('arrow')}}</a>
+</dialog>
