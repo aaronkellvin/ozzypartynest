@@ -1,0 +1,10 @@
+.vercel
+.env*
+
+.deps/
+.venv/
+__pycache__/
+*.py[cod]
+*.db
+*.db-*
+public/static/

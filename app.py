@@ -19,10 +19,14 @@ from flask import (
 import db
 
 app = Flask(__name__)
-app.secret_key = os.getenv("SECRET_KEY") or os.urandom(32)
+app.secret_key = os.getenv("SECRET_KEY")
+if os.getenv("VERCEL"):
+    app.config["SESSION_COOKIE_SECURE"] = True
+else:
+    app.secret_key = app.secret_key or os.urandom(32)
 app.config["PAYMENT_INSTRUCTIONS"] = os.getenv(
     "PAYMENT_INSTRUCTIONS",
-    "Contact the admin using the details below to arrange payment."
+    "Arrange payment with the admin before entering your receipt reference."
 )
 app.jinja_env.filters["clock"] = db.clock
 app.jinja_env.filters["money"] = lambda n: f"₱{n:,}"
@@ -64,6 +68,14 @@ def initialize(path):
 
 @app.before_request
 def ensure_db():
+    g.user = None
+    if request.endpoint in ("static", "home", "services", None) and not session.get("user_id"):
+        return
+    if os.getenv("VERCEL") and (not db.DATABASE_URL or not app.secret_key):
+        app.logger.error("Booking setup requires DATABASE_URL and SECRET_KEY.")
+        if request.endpoint == "availability":
+            return {"error": "Bookings are temporarily unavailable."}, 503
+        return render_template("unavailable.html"), 503
     initialize(db.DB_PATH)
     if request.method == "POST" and request.headers.get("Sec-Fetch-Site") == "cross-site":
         return "Cross-site form submission blocked.", 403

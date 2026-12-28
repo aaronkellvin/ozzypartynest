@@ -46,6 +46,7 @@ if (dialog) {
     message.textContent = 'Checking availability…';
     try {
       const response = await fetch('/availability/' + rental.value + '?date=' + day.value);
+      if (!response.ok) throw new Error('Could not check availability');
       const data = await response.json();
       if (current !== requestNumber) return;
       message.textContent = data.available ? describeDay(data.slots) : 'No time slots left for this day.';

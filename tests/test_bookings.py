@@ -11,9 +11,12 @@ from app import app
 
 
 class BookingFlow(TestCase):
+    database_url = None
+
     def setUp(self):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
+        self.enterContext(patch.object(db, "DATABASE_URL", self.database_url))
         self.enterContext(patch.object(db, "DB_PATH", Path(tmp.name) / "test.db"))
         self.time = datetime(2027, 9, 20, 0)
         self.enterContext(patch.object(db, "utc_now", side_effect=lambda: self.time))
